@@ -1,0 +1,29 @@
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity TB_MODULE_NAME is
+end entity TB_MODULE_NAME;
+
+architecture test of TB_MODULE_NAME is
+    constant CLOCK_PERIOD : time := 10 ns;
+    signal clk   : std_logic := '0';
+    signal reset : std_logic := '1';
+begin
+    clk <= not clk after CLOCK_PERIOD / 2;
+
+    dut : entity work.MODULE_NAME
+        port map (
+            clk   => clk,
+            reset => reset
+        );
+
+    stimulus : process
+    begin
+        wait until rising_edge(clk);
+        wait until falling_edge(clk);
+        reset <= '0';
+
+        -- Apply inputs and add self-checking assertions.
+        wait;
+    end process;
+end architecture test;

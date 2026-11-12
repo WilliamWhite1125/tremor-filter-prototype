@@ -1,0 +1,24 @@
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity MODULE_NAME is
+    port (
+        clk   : in  std_logic;
+        reset : in  std_logic
+        -- Add module inputs and outputs here.
+    );
+end entity MODULE_NAME;
+
+architecture rtl of MODULE_NAME is
+begin
+    process (clk)
+    begin
+        if rising_edge(clk) then
+            if reset = '1' then
+                -- Set registered outputs to their reset values.
+            else
+                -- Add synchronous module behavior here.
+            end if;
+        end if;
+    end process;
+end architecture rtl;
