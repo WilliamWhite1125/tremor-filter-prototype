@@ -16,25 +16,44 @@ A small VHDL-2008 project scaffold for developing and simulating a tremor filter
 ## Requirements
 
 - GHDL with VHDL-2008 support
+- uv for managing the Python environment and dependencies
 - PowerShell (Windows PowerShell 5.1 or PowerShell 7)
-
-Check that GHDL is available in `PATH`:
-
-```powershell
-ghdl --version
-```
 
 ## Run the simulation
 
-From the repository root:
+Run from the repository root:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run_simulation.ps1
 ```
 
-The script analyzes and elaborates the RTL and testbench, runs the testbench with assertions enabled, and writes a waveform to `build\tb_tremor_filter.vcd`. A passing simulation prints `tb_tremor_filter: PASS`.
+The script creates or updates `.venv`, installs the requirements, prepares and
+plots the sample observation, then analyzes and runs the testbench. It writes a
+waveform to `build\tb_tremor_filter.vcd`. A passing simulation prints
+`tb_tremor_filter: PASS`.
 
 To inspect the waveform, open the VCD file with a waveform viewer such as GTKWave.
+
+## Prepare a movement observation
+
+The sample in `sampleInputs` contains six floating-point sensor axes. The helper
+plots all six channels and converts `Accelerometer_X` to signed 16-bit integers
+at 10,000 counts per g, which fits the RTL's single `sample_in` port. The
+simulation script performs this preparation automatically. To regenerate only
+the plot and testbench input manually:
+
+```powershell
+$env:PATH = "$env:USERPROFILE\.local\bin;$env:PATH"
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+.\.venv\Scripts\python.exe .\sampleInputs\dataIntegration.py
+```
+
+This writes a PNG visualization and a headerless, one-sample-per-line integer
+file in `sampleInputs`, plus an overlay of the raw signal and the current RTL
+output. The RTL is still an unfiltered pass-through placeholder: it has a
+100-sample warm-up and then outputs the previous sample. The VHDL testbench
+replays one integer every 10 ms (100 Hz); the input's time column is for
+plotting and is not sent to the RTL.
 
 ## Start a new VHDL module
 
