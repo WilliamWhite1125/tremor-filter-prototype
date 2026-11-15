@@ -1,0 +1,67 @@
+The model uses:
+
+[
+x_k = A x_{k-1} + b + w_k,\qquad
+z_k = H x_k + c + v_k
+]
+
+- A (transition_matrices_A): how the hidden state changes from one sample to the next.
+- H (observation_matrices_H): maps the hidden state to the measured X/Y/Z accelerometer values. 
+Since EM learned this matrix, the hidden-state components don’t necessarily correspond directly to the axes.
+- Q (transition_covariance_Q): uncertainty in the state’s evolution.
+- R (observation_covariance_R): measurement-noise uncertainty; its units are g².
+- b and c (transition_offsets_b, observation_offsets_c): offsets in the state and measurement equations.
+- Initial mean and covariance: the model’s starting state estimate and its uncertainty.
+
+
+All these values were estimated with five EM iterations from this particular observation. 
+Reuse the saved values directly to reproduce this fitted model; rerunning EM in another program may produce different results. 
+The model advances one step per sample at the stated 100 Hz.
+
+MATLAB starting point
+Run MATLAB with its current folder set to sampleInputs, where the JSON and text data are saved:
+
+cfg = jsondecode(fileread("kalmanTesting_parameters.json"));
+p = cfg.parameters;
+
+A = p.transition_matrices_A;
+H = p.observation_matrices_H;
+Q = p.transition_covariance_Q;
+R = p.observation_covariance_R;
+b = p.transition_offsets_b(:);
+c = p.observation_offsets_c(:);
+x = p.initial_state_mean(:);
+P = p.initial_state_covariance;
+
+raw = readmatrix("001_DrinkGlas_RightWrist.txt");
+z = raw(:, 2:4);       % Accelerometer X/Y/Z, in g
+t = raw(:, 1);         % Time, in seconds
+
+filtered = zeros(size(z));
+for k = 1:size(z, 1)
+    if k == 1
+        xPred = x;
+        PPred = P;
+    else
+        xPred = A * x + b;
+        PPred = A * P * A' + Q;
+    end
+
+    S = H * PPred * H' + R;
+    K = (PPred * H') / S;
+    x = xPred + K * (z(k, :)' - (H * xPred + c));
+    P = PPred - K * H * PPred;
+
+    filtered(k, :) = (H * x + c)';
+end
+
+plot(t, z(:, 1), t, filtered(:, 1));
+xlabel("Time (s)");
+ylabel("Acceleration X (g)");
+legend("Input", "Kalman filtered");
+
+filtered is the forward, causal estimate and should correspond to the filtered columns in the Python results CSV, subject to small numerical differences. 
+The saved smoothed result uses future samples, so reproducing it requires a smoother/backward pass, not just the forward Kalman loop.
+
+One caveat: these parameters are fitted to one short movement observation. 
+They’re a reproducible Kalman model, but not yet validated as a tremor-removal filter.

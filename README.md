@@ -55,6 +55,22 @@ output. The RTL is still an unfiltered pass-through placeholder: it has a
 replays one integer every 10 ms (100 Hz); the input's time column is for
 plotting and is not sent to the RTL.
 
+## Run the Kalman analysis
+
+After the Python requirements are installed, run:
+
+```powershell
+.\.venv\Scripts\python.exe .\sampleInputs\kalmanTesting.py
+```
+
+The script saves input, forward-filtered, and smoothed accelerometer values to
+`sampleInputs\kalmanTesting_results.csv`, writes the learned state-space
+parameters to `sampleInputs\kalmanTesting_parameters.json`, and saves and
+displays a comparison plot. The plotted/saved estimates are mapped back into
+observation space using the learned observation matrix and offset. The
+forward-filtered output is causal; the smoothed output uses future samples and
+is for offline analysis.
+
 ## Start a new VHDL module
 
 1. Copy `templates\rtl_module.vhd.template` to `src\<module_name>.vhd`.

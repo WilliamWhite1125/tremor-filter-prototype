@@ -1,0 +1,154 @@
+{
+  "model": "linear Gaussian state-space model",
+  "source_file": "001_DrinkGlas_RightWrist.txt",
+  "channels": [
+    "Accelerometer_X",
+    "Accelerometer_Y",
+    "Accelerometer_Z"
+  ],
+  "units": [
+    "g",
+    "g",
+    "g"
+  ],
+  "sampling_rate_hz": 100,
+  "pykalman_version": "0.11.2",
+  "em_iterations": 5,
+  "em_variables": [
+    "transition_matrices",
+    "observation_matrices",
+    "transition_covariance",
+    "observation_covariance",
+    "transition_offsets",
+    "observation_offsets",
+    "initial_state_mean",
+    "initial_state_covariance"
+  ],
+  "state_equation": "x[k] = A @ x[k-1] + b + w[k], w[k] ~ N(0, Q)",
+  "observation_equation": "z[k] = H @ x[k] + c + v[k], v[k] ~ N(0, R)",
+  "parameters": {
+    "transition_matrices_A": [
+      [
+        0.9163508869778385,
+        0.0005858223743708128,
+        -0.017913631671976547
+      ],
+      [
+        0.012987419143436256,
+        0.9455765844114271,
+        -0.005698865716700273
+      ],
+      [
+        -0.046459775686729765,
+        0.01806346834238449,
+        0.9405724637568237
+      ]
+    ],
+    "observation_matrices_H": [
+      [
+        0.10843868809890711,
+        -4.8301879139004295e-05,
+        -0.034487878070090454
+      ],
+      [
+        -0.004962499890450757,
+        0.16757358454715449,
+        -0.00797920346622601
+      ],
+      [
+        -0.03223376942596902,
+        -0.005633551413709441,
+        0.15377097376926555
+      ]
+    ],
+    "transition_covariance_Q": [
+      [
+        0.2812273983346948,
+        -0.01672680115942568,
+        0.07863419616403093
+      ],
+      [
+        -0.01672680115942568,
+        0.20649035407627112,
+        -0.01324982411084563
+      ],
+      [
+        0.07863419616403099,
+        -0.01324982411084559,
+        0.20008030969290022
+      ]
+    ],
+    "observation_covariance_R": [
+      [
+        0.002470760318285099,
+        -0.0003555731062731917,
+        -0.00034542451521270116
+      ],
+      [
+        -0.00035557310627319156,
+        0.004081228554956204,
+        -0.00044316107435467907
+      ],
+      [
+        -0.00034542451521270094,
+        -0.00044316107435467863,
+        0.0032576971049898713
+      ]
+    ],
+    "transition_offsets_b": [
+      [
+        -0.005523101686360319
+      ],
+      [
+        0.0015320426357020099
+      ],
+      [
+        -4.006602744579528e-05
+      ]
+    ],
+    "observation_offsets_c": [
+      [
+        -0.024848291371834995
+      ],
+      [
+        0.008276669938318241
+      ],
+      [
+        0.05480695773954015
+      ]
+    ],
+    "initial_state_mean": [
+      [
+        0.06235184155206275
+      ],
+      [
+        -0.1790469862818792
+      ],
+      [
+        0.5551780696072759
+      ]
+    ],
+    "initial_state_covariance": [
+      [
+        0.12530409300234166,
+        -0.0027834212541327664,
+        0.03320598657570317
+      ],
+      [
+        -0.0027834212541327542,
+        0.07785577099069918,
+        -0.0008951880188169531
+      ],
+      [
+        0.03320598657570317,
+        -0.0008951880188169392,
+        0.08780087239229034
+      ]
+    ]
+  },
+  "output_notes": {
+    "filtered": "Forward, causal state estimate; exported observation estimate is H @ state + c.",
+    "smoothed": "Uses the full observation sequence; exported observation estimate is H @ state + c.",
+    "json_shapes": "Matrices are row-major nested arrays; vectors are column arrays."
+  }
+}
